@@ -1,31 +1,24 @@
-import { Component } from 'react';
+import { useState } from 'react';
 import './search-panel.css';
 
-class SearchPanel extends Component {
-    constructor(props){
-        super(props);
-        this.state = {
-            term: ''
-        }
-    }
+function SearchPanel({ onUpdateSearch }) {
+    const [term, setTerm] = useState('');
 
-    onUpdateSearch = (e) => {
-        const term = e.target.value;
-        this.setState({term});
-        this.props.onUpdateSearch(term);
-    }
+    const handleUpdateSearch = (e) => {
+        const nextTerm = e.target.value;
+        setTerm(nextTerm);
+        onUpdateSearch(nextTerm);
+    };
 
-    render() {
-        return (
-            <input 
-                type="text"
-                className="form-control search-input"
-                placeholder="Найти сотрудника"
-                value={this.state.term}
-                onChange={this.onUpdateSearch}
-            />
-        );
-    }
+    return (
+        <input 
+            type="text"
+            className="form-control search-input"
+            placeholder="Найти сотрудника"
+            value={term}
+            onChange={handleUpdateSearch}
+        />
+    );
 }
 
 export default SearchPanel;

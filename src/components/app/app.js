@@ -1,4 +1,4 @@
-import { Component } from 'react';
+import { useRef, useState } from 'react';
 
 import './app.css';
 import AppInfo from '../app-info/app-info';
@@ -7,33 +7,21 @@ import AppFilter from '../app-filter/app-filter';
 import EmployersList from '../employers-list/employers-list';
 import EmployersAddForm from '../employers-add-form/employers-add-form'
 
-class  App extends Component {
-    constructor (props){
-        super(props);
-        this.state = {
-            data : [ {name: 'John C.', salary: 800, increase: false , Rise : false , id : 1},
-            {name: 'Alex M.', salary: 3000, increase: true, Rise : false , id : 2},
-            {name: 'Carl W.', salary: 5000, increase: false, Rise : false , id : 3},],
-            term : '',
-            filter: ''
-        }
-        this.MaxID = 4;
-    };
+function App() {
+    const [data, setData] = useState([
+        {name: 'John C.', salary: 800, increase: false , Rise : false , id : 1},
+        {name: 'Alex M.', salary: 3000, increase: true, Rise : false , id : 2},
+        {name: 'Carl W.', salary: 5000, increase: false, Rise : false , id : 3},
+    ]);
+    const [term, setTerm] = useState('');
+    const [filter, setFilter] = useState('');
+    const MaxID = useRef(4);
     
-    deleteIem = (id) => {
-        this.setState(({data}) => {
-            // const index = data.findIndex(elem => elem.id == id);
-            // const befor = data.slice(0 , index);
-            // const after = data.slice(index + 1);
-
-            // const newarr = [...befor , ...after]
-
-            return{
-                data : data.filter(item => item.id !== id)
-            }
-        })
+    const deleteIem = (id) => {
+        setData((prevData) => prevData.filter(item => item.id !== id));
     }
-    AddUser = (name, salary) => {
+
+    const AddUser = (name, salary) => {
         if (salary.trim() === "" || name.trim() === ""){
             return;
         }
@@ -42,18 +30,13 @@ class  App extends Component {
             name: name,
             salary: salary,
             Rise : false,
-            id: this.MaxID + 1
+            id: MaxID.current + 1
         }
-        this.MaxID = this.MaxID + 1;
-        this.setState(({data}) => {
-            const newArr = [...data, newUser];
-            return {
-                data: newArr
-            }
-        })
+        MaxID.current = MaxID.current + 1;
+        setData((prevData) => [...prevData, newUser]);
     }
 
-    onToggleIncrease = (id) => {
+    const onToggleIncrease = (id) => {
         // this.setState(({data}) => {
         //     const index = data.findIndex(elem => elem.id === id)
 
@@ -65,32 +48,28 @@ class  App extends Component {
         //         data: newArr
         //     }
         // })
-        this.setState(({data}) => ({
-            data: data.map(item =>  {
+        setData((prevData) => prevData.map(item =>  {
                 if(item.id === id){
                     return { ...item, increase : !item.increase}
                 }
                 return item;
-            })
-        }))
+            }))
     }
 
-    onToggleRise = (id) => {
-        this.setState(({data}) => ({
-            data: data.map(item =>  {
+    const onToggleRise = (id) => {
+        setData((prevData) => prevData.map(item =>  {
                 if(item.id === id){
                     return { ...item, Rise : !item.Rise}
                 }
                 return item;
-            })
-        }))
+            }))
     }
 
-    onUpdateSearch = (term) => {
-        this.setState({term});
+    const onUpdateSearch = (term) => {
+        setTerm(term);
     }
 
-    filterPost = (items, filter) => {
+    const filterPost = (items, filter) => {
         switch(filter) {
             case 'rise':
                 return items.filter(item => item.Rise);
@@ -101,11 +80,11 @@ class  App extends Component {
         }
     }
 
-    onFilterSelect = (filter) => {
-        this.setState({filter})
+    const onFilterSelect = (filter) => {
+        setFilter(filter)
     }
 
-    serchEmp = (items, term) => {
+    const serchEmp = (items, term) => {
         if (term.length === 0) {
             return items;
         }
@@ -116,37 +95,33 @@ class  App extends Component {
 
 
 
-    render(){
-        const {data, term, filter} = this.state;
-        const employees = this.state.data.length;
-        const increased = this.state.data.filter(item => item.increase).length;
-        const visibledata =this.filterPost(this.serchEmp(data, term), filter)
-        return(
-            <div className="app">
-                <AppInfo
-                employees = {employees}
-                increased = {increased}/>
+    const employees = data.length;
+    const increased = data.filter(item => item.increase).length;
+    const visibledata = filterPost(serchEmp(data, term), filter)
 
-                <div className="search-panel">
-                    <SearchPanel 
-                    onUpdateSearch = {this.onUpdateSearch}/>
-                    <AppFilter
-                    filter ={filter}
-                    onFilterSelect = {this.onFilterSelect}/>
-                </div>
-                <EmployersList 
-                    data={visibledata}
-                    onDelete={this.deleteIem}
-                    onToggleIncrease = {this.onToggleIncrease}
-                    onToggleRise = {this.onToggleRise}/>
-                <EmployersAddForm 
-                name={this.state.name}
-                salary ={this.state.salaty}
-                onAddUser = {this.AddUser}
-                />
+    return(
+        <div className="app">
+            <AppInfo
+            employees = {employees}
+            increased = {increased}/>
+
+            <div className="search-panel">
+                <SearchPanel 
+                onUpdateSearch = {onUpdateSearch}/>
+                <AppFilter
+                filter ={filter}
+                onFilterSelect = {onFilterSelect}/>
             </div>
-        )
-    }
+            <EmployersList 
+                data={visibledata}
+                onDelete={deleteIem}
+                onToggleIncrease = {onToggleIncrease}
+                onToggleRise = {onToggleRise}/>
+            <EmployersAddForm 
+            onAddUser = {AddUser}
+            />
+        </div>
+    )
 }
 
 export default App;
